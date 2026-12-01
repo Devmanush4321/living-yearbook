@@ -84,3 +84,4 @@ This repository holds code and documentation only, never student data or secret 
 - [ ] Stage 3: projects, archive, roadmap, dashboard
 
 Open source.
+Author Tatsat Dey

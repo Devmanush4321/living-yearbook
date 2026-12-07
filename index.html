@@ -1,24 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>living-yearbook</title>
+<!-- ============================================================
+     index.html  (the front door of the site)
+     Job: show the name of the site and two links, Log in and Sign up.
+     How it fits: this page loads css/base.css (the look) and, later,
+     js/ui.js (what the page does). The two links open other pages.
+     ============================================================ -->
 
-  <!-- CSS file (added in the next step). Remove the comment around it then. -->
-  <link rel="stylesheet" href="base.css">
+<!-- Line 1 above tells the browser: "this is a modern web page".
+     Everything on the page lives inside <html> ... </html>. -->
+<html lang="en">
+
+<!-- ---------- HEAD: information ABOUT the page. Nothing here is shown on screen. ---------- -->
+<head>
+  <!-- Makes letters (including symbols) display correctly. -->
+  <meta charset="UTF-8">
+
+  <!-- Makes the page fit a phone screen. Without it, a phone shows a tiny zoomed-out page. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- The text shown on the browser tab. -->
+  <title>Living Yearbook</title>
+
+  <!-- LOADING THE LOOK:
+       This line tells the browser "go and read css/base.css, and use it to style this page".
+       The browser reads this file first, so the page looks right from the start.-->
+      <link rel="stylesheet" href=css/base.css">
 </head>
+
+<!-- ---------- BODY: everything the person actually sees ---------- -->
 <body>
+  <!-- <main> marks the main content. In base.css, "main" gets the centred narrow column,
+       so everything inside this block is placed in that column. -->
   <main>
-    <h1>living-yearbook</h1>
+    <!-- Big heading. base.css decides its size and spacing. -->
+    <h1>Living Yearbook</h1>
+
+    <!-- One line of text under the heading (a "paragraph"). -->
     <p>A college that remembers itself.</p>
-    <p id="status">Page loaded.</p>
+
+    <p>
+      <!-- A link. When tapped, the browser opens the file named in href.
+           login.html does not exist yet, so for now this shows "file not found". -->
+      <a href="login.html">Log in</a>
+
+      <!-- A line break: moves the next link to a new line. -->
+      <br>
+
+      <!-- Same idea. This one will open signup.html once we build it. -->
+      <a href="signup.html">Sign up</a>
+    </p>
   </main>
 
-  <!-- JavaScript file (added later). Remove the comment around it then. -->
-  <script src="config.js"></script>
+  <!-- LOADING THE ACTIONS:
+       This line would load js/ui.js, a file of instructions for what the page DOES.
+       It sits at the very bottom on purpose: the page appears first, then the code runs,
+       so the code can find the heading and links because they already exist.
+       Switched off for now because ui.js does not exist yet. -->
+  <!-- <script src="js/ui.js"></script> -->
 
-  <!-- Debug line: remove the comment to see a message in the console -->
-  <!-- <script>console.log("index.html is loaded");</script> -->
+  <!-- DEBUG BLOCK: a tiny piece of JavaScript written directly in the page.
+       The line inside starts with //, which means "ignore this line".
+       To use it: delete the // , save, refresh, press F12, open the Console tab.
+       You will see "index.html loaded". That proves the browser reached the bottom of the page. -->
+  <script>
+    // console.log("index.html loaded");
+  </script>
 </body>
 </html>

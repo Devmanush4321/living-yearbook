@@ -1,0 +1,145 @@
+/* ============================================================
+   css/components.css
+   Job: the look of the reusable pieces: cards, form boxes, buttons, small text styles.
+   How it fits: loaded AFTER base.css, so it can add to it or overrule it.
+   It finds elements by the labels written in the HTML:
+       .card        means "every element with class="card""
+       #message     means "the one element with id="message""
+       button[type="submit"]  means "every button whose type is submit"
+   It uses the named values (colours, gap) made in base.css, like var(--space).
+   ============================================================ */
+
+
+/* ---------- 1. EXTRA NAMED VALUES ----------
+   Same idea as in base.css: a label for a value so we change it in one place.
+   These are only needed for components, so they live here. */
+:root {
+  --colour-card: #ffffff;          /* card background, white */
+  --colour-border: #d0d7de;        /* thin lines around boxes, light grey */
+  --colour-button: #0a6fc2;        /* main button, blue */
+  --colour-button-text: #ffffff;   /* text on the main button, white */
+  --colour-error: #b42318;         /* error messages, dark red */
+  --radius: 8px;                   /* how round the corners are */
+}
+
+
+/* ---------- 2. THE CONTENT AREA (class="card") ----------
+   This is the section with class="card" in login.html. It holds a whole screen.
+   It is now FLAT, like the e-Yantra login: no border, no shadow, no coloured box,
+   so the form sits straight on the white page.
+   The label "card" is kept in the HTML for now, so one place can still style whole screens.
+   To bring the boxed look back, remove the slash-star and star-slash around the second block. */
+.card {
+  padding: 0;                                         /* no extra space inside; main already has space */
+}
+
+/* BOXED LOOK (switched off):
+.card {
+  background: var(--colour-card);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 1.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+*/
+
+
+/* ---------- 3. SMALL TEXT STYLES ----------
+   These are the friendly lines from login.html. */
+.room-name {
+  margin: 0 0 4px;
+  font-size: 0.85rem;                                 /* a little smaller than normal text */
+  text-transform: uppercase;                          /* shows the letters in capitals */
+  letter-spacing: 0.05em;                             /* a little space between letters */
+}
+
+.kind-line {
+  color: var(--colour-text);                          /* darker than the other grey lines */
+}
+
+.help-line {
+  font-size: 0.9rem;
+  margin: var(--space) 0 0;                           /* a gap above, none below */
+}
+
+
+/* ---------- 4. LABELS AND TEXT BOXES ----------
+   label: the words above a box. input: the box itself.
+   Labels are made "block" so each one sits on its own line above its box. */
+label {
+  display: block;
+  margin: var(--space) 0 6px;                         /* gap above the label, small gap below */
+  font-weight: 600;
+}
+
+input {
+  width: 100%;                                        /* as wide as the card allows */
+  padding: 12px;                                      /* big enough to tap easily on a phone */
+  font-size: 16px;                                    /* below 16px, some phones zoom in when you tap a box */
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius);
+}
+
+/* ":focus" means "the box the person is typing in right now".
+   A blue outline shows which box is active. */
+input:focus {
+  outline: 2px solid var(--colour-button);
+  outline-offset: 1px;
+}
+
+
+/* ---------- 5. THE SHOW / HIDE PASSWORD BUTTON ----------
+   #toggle-password finds the one button with that id.
+   It is styled to look like a small link, so it does not compete with the Log in button. */
+#toggle-password {
+  margin-top: 6px;
+  padding: 0;
+  background: none;                                   /* no box */
+  border: none;
+  color: var(--colour-link);                          /* same blue as links */
+  font-size: 0.9rem;
+  cursor: pointer;                                    /* the mouse shows a pointing hand */
+  text-decoration: underline;
+}
+
+
+/* ---------- 6. THE MESSAGE AREA ----------
+   In login.html this is an empty paragraph. Later, JavaScript writes error text into it.
+   min-height keeps the space reserved, so the Log in button does not jump when text appears.
+   Note: base.css makes every <p> grey. An id rule is stronger than a plain "p" rule,
+   so the red here wins. */
+#message {
+  min-height: 1.5em;
+  margin: var(--space) 0 0;
+  color: var(--colour-error);
+}
+
+/* DEBUG BLOCK: remove the slash-star and star-slash around the next rule to see the message area
+   as a yellow strip. It shows that the space exists even when no text is in it. */
+/*
+#message {
+  background: yellow;
+}
+*/
+
+
+/* ---------- 7. THE MAIN BUTTON ----------
+   button[type="submit"] picks only the Log in button, not the Show button (which is type="button"). */
+button[type="submit"] {
+  width: 100%;
+  margin-top: var(--space);
+  padding: 12px;
+  background: var(--colour-button);
+  color: var(--colour-button-text);
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* ":hover" means "while the mouse is over it". A slightly darker blue shows it is clickable.
+   (On a phone there is no mouse, so this only helps on a computer.) */
+button[type="submit"]:hover {
+  background: #085a9d;
+}

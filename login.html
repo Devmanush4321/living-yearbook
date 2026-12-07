@@ -1,30 +1,94 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     login.html  (the Log in screen)
+     Job: let a student enter their college ID and password.
+     Right now this file only builds the SCREEN. It does not log anyone in yet.
+     Logging in needs the database, which we add in a later step.
+
+     How it fits:
+       - css/base.css       gives the page its basic look (already built)
+       - css/components.css will style the card, fields and button (next file)
+       - js/pages/login-page.js will make the buttons work (later file)
+       - index.html links to this page; this page links to signup.html
+     ============================================================ -->
 <html lang="en">
+
+<!-- ---------- HEAD: information about the page, not shown on screen ---------- -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Log in · living-yearbook</title>
+  <title>Log in - Living Yearbook</title>
+
+  <!-- The basic look. This one is switched ON because base.css exists. -->
   <link rel="stylesheet" href="css/base.css">
+
+  <link rel="stylesheet" href="css/components.css">
 </head>
+
+<!-- ---------- BODY: everything the person sees ---------- -->
 <body>
   <main>
-        <h1>living-yearbook</h1>
-    <p>A college that remembers itself.</p>
 
-    <form id="login-form">
-      <label for="college-id">College ID</label>
-      <input type="text" id="college-id" name="college-id" autocomplete="username" required>
+    <!-- A "card": one box that holds the whole login screen.
+         class="card" is just a label. components.css will look for this label later
+         and style the box (white background, rounded corners, soft shadow). -->
+    <section class="card">
 
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <h1>Welcome Pilgrim</h1>
 
-      <button type="submit">Log in</button>
-    </form>
-        <p><a href="signup.html">No account? Sign up</a></p>
-    <p>Forgot password? Ask your room approver.</p>
+      <!-- Small friendly lines. The first says which room this is. -->
+      <p class="room-name">Builder Room</p>
+      <p class="kind-line">Your seniors left you something.</p>
+
+      <!-- THE FORM: a group of fields that belong together.
+           id="login-form" is a name the JavaScript file will use later to find this form.
+           novalidate is NOT used, so the browser itself checks that the boxes are filled. -->
+      <form id="login-form">
+
+        <!-- COLLEGE ID FIELD
+             <label for="college-id"> is the words above the box. "for" connects the label
+             to the input with the same id, so tapping the words also selects the box.
+             autocomplete="username" lets the phone offer a saved ID.
+             "required" means the browser will not accept an empty box.
+             There is deliberately no "name" attribute on the inputs. The JavaScript will read
+             them by id. Without a name, even if the form is sent by accident, nothing is put
+             in the web address, so the password can never show up there. -->
+        <label for="college-id">College ID (roll number)</label>
+        <input type="text" id="college-id" autocomplete="username" required>
+
+        <!-- PASSWORD FIELD
+             type="password" hides what is typed as dots.
+             The Show button next to it will switch the type between "password" and "text"
+             (this is done in login-page.js later). type="button" means this button does NOT
+             send the form; it only runs our own code. -->
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required>
+        <button type="button" id="toggle-password">Show</button>
+
+        <!-- MESSAGE AREA: empty now. If a login fails, JavaScript will write a kind line here,
+             such as "That ID or password did not match. Try again?"
+             role="alert" makes screen readers read it aloud when it appears. -->
+        <p id="message" role="alert"></p>
+
+        <!-- THE LOG IN BUTTON
+             type="submit" means: pressing it (or pressing Enter in a box) sends the form.
+             The JavaScript will catch that moment and do the real login. -->
+        <button type="submit">Log in</button>
+      </form>
+
+      <!-- Help lines under the form. -->
+      <p class="help-line">Forgot password? Ask your room approver.</p>
+      <p class="help-line">New here? <a href="signup.html">Sign up</a></p>
+
+    </section>
   </main>
 
-  <!-- Debug line: remove the comment marks around the script to print a message in the console -->
-  <!-- <script>console.log("login.html is loaded");</script> -->
+   <script src="js/pages/login-page.js"></script>
+
+  <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab.
+       You should see the message below. -->
+  <script>
+    // console.log("login.html loaded");
+  </script>
 </body>
 </html>

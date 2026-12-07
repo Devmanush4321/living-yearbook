@@ -1,0 +1,91 @@
+/* ============================================================
+   css/base.css
+   Job: the basic look of EVERY page: colours, text style, spacing.
+   How it fits: each .html page loads this file with a <link> line.
+   Buttons, cards and form fields will go in components.css later.
+
+   How to read CSS: each block is   WHO { WHAT TO CHANGE }
+   Example:  h1 { margin: 0; }   means "every big heading gets no outer gap".
+   Later blocks can overrule earlier ones if they target the same thing.
+   ============================================================ */
+
+
+/* ---------- 1. NAMED VALUES ----------
+   ":root" means the whole page.
+   A name starting with -- is our own label for a value, so we can reuse it.
+   Below, other blocks write var(--colour-text) to say "use the value labelled colour-text".
+   Result: to change a colour on the whole site, change it HERE, once. */
+:root {
+  --colour-page: #ffffff;      /* page background (plain white, like the e-Yantra login) */
+  --colour-text: #1f2328;      /* main text (almost black) */
+  --colour-muted: #5b6470;     /* quieter text (grey) */
+  --colour-link: #0a6fc2;      /* links (blue) */
+  --space: 16px;               /* the basic gap, reused for all spacing */
+}
+
+
+/* ---------- 2. SIMPLE BOX SIZES ----------
+   "*" means every element on the page.
+   Every item on a page is a box. Padding is empty space INSIDE the box.
+   By default, adding padding makes a box bigger than the width you asked for, which is confusing.
+   border-box makes the width you ask for include the padding, so sizes behave as expected. */
+* {
+  box-sizing: border-box;
+}
+
+
+/* ---------- DEBUG BLOCK ----------
+   Switched off because it is inside a comment.
+   To use it: delete the slash-star at its start and the star-slash at its end, save, refresh.
+   Every box gets a red outline, so you can see how the page is laid out. */
+/*
+* {
+  outline: 1px solid red;
+}
+*/
+
+
+/* ---------- 3. THE WHOLE PAGE ----------
+   "body" is everything visible. Settings here are passed down to the text inside it,
+   so we do not need to repeat the font on every element. */
+body {
+  margin: 0;                                   /* browsers add a small outer gap by default; remove it */
+  background: var(--colour-page);              /* reads the label from block 1 */
+  color: var(--colour-text);                   /* default text colour */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+                                               /* a list: the browser uses the first font the phone or computer has */
+  font-size: 16px;
+  line-height: 1.5;                            /* space between lines of text, 1.5 times the text size */
+}
+
+
+/* ---------- 4. THE CENTRED COLUMN ----------
+   This styles the <main> block from index.html.
+   On a phone: it fills the screen width.
+   On a laptop: max-width stops it at 480px so lines of text do not stretch too long to read. */
+main {
+  max-width: 480px;
+  margin: 0 auto;                              /* 0 top and bottom, "auto" left and right = centred */
+  padding: calc(var(--space) * 2) var(--space);
+                                               /* inside space: top and bottom are 2x the gap, sides are 1x.
+                                                  calc() does the multiplication for us */
+}
+
+
+/* ---------- 5. TEXT ---------- */
+h1 {
+  font-size: 2.25rem;                          /* rem = a multiple of the base text size (2.25 times 16px). Big and bold, like "Welcome back" on e-Yantra */
+  margin: 0 0 var(--space);                    /* order is top, sides, bottom: no top gap, a gap below */
+}
+
+p {
+  margin: 0 0 var(--space);                    /* a gap below each paragraph so they do not touch */
+  color: var(--colour-muted);                  /* paragraphs are slightly greyer than headings */
+}
+
+
+/* ---------- 6. LINKS ----------
+   "a" is the link element, like Log in and Sign up. */
+a {
+  color: var(--colour-link);
+}

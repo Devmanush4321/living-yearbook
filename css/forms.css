@@ -1,0 +1,246 @@
+/* ============================================================
+   css/forms.css
+   Job: the extra pieces used only by login.html and signup.html.
+   The pages are notices on the same wooden board as the front page,
+   so they load home.css FIRST (board, paper, fonts, colours) and this file SECOND.
+
+   How it fits: this file does not make its own colours or fonts.
+   It borrows the named values from home.css, such as var(--ink) and var(--rust).
+   That is why home.css must load before it.
+   The idea: the front page is a notice. A login is a register you sign to get in.
+   A signup is a form with a tear-off ticket stub.
+   ============================================================ */
+
+
+/* ---------- 1. THE SLIP FOR A FORM ----------
+   A form needs a narrower sheet than the front page. max-width stops it stretching.
+   margin: 0 auto centres it on the board. */
+.form-slip {
+  max-width: 440px;
+  margin: 0 auto 32px;
+}
+
+/* The small "back" line written on the wood above the slip. It inherits the board-label look,
+   and the link inside it takes the same colour instead of the usual blue. */
+.board-label a {
+  color: inherit;
+}
+
+
+/* ---------- 2. LOGIN ONLY: THE KEYHOLE ----------
+   The heading row holds a keyhole shape and the title side by side.
+   flex puts them in a row, and align-items: center lines them up in the middle. */
+.gate-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gate-head .title {
+  margin: 0;                                 /* the row already has spacing */
+}
+
+/* The keyhole is one empty <span> filled with ink, then cut into shape.
+   clip-path: polygon(...) is a list of points; everything outside the shape they draw is hidden.
+   The first points trace a round head, and the last two points make the narrow stem. */
+.keyhole {
+  flex: none;                                /* do not let the row squash it */
+  width: 20px;
+  height: 30px;
+  background: var(--ink);
+  clip-path: polygon(
+    50% 0, 78% 8%, 92% 24%, 90% 42%, 72% 54%,
+    82% 100%, 18% 100%,
+    28% 54%, 10% 42%, 8% 24%, 22% 8%
+  );
+}
+
+
+/* ---------- 3. SIGNUP ONLY: STEP NUMBERS ----------
+   Small numbered headings that split the form into three parts, like numbered sections on a paper form. */
+.step-tag {
+  margin: 22px 0 0;
+  color: var(--rust);
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The very first step needs no gap above, because the slip already has space. */
+.form-slip form > .step-tag:first-child {
+  margin-top: 0;
+}
+
+
+/* ---------- 4. SIGNUP ONLY: THE TICKET STUB ----------
+   The invite code sits in a box with a normal border on three sides
+   and a dashed border along the bottom, like the perforated edge of a ticket.
+   .stub-tag is the small "ADMIT ONE" word sitting on the top border.
+   It has the same background as the paper, so it looks like a gap cut into the line. */
+.stub {
+  position: relative;                        /* lets the tag be placed against this box */
+  margin: 14px 0 0;
+  padding: 18px 14px 12px;
+  border: 1px solid var(--ink-soft);
+  border-bottom: 2px dashed var(--ink-soft);
+}
+
+.stub-tag {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  padding: 0 6px;
+  color: var(--rust);
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--paper);
+}
+
+/* DEBUG BLOCK: remove the slash-star and star-slash to draw a red outline around the stub
+   and see exactly where it starts and ends. */
+/*
+.stub {
+  outline: 1px solid red;
+}
+*/
+
+
+/* ---------- 5. BOTH PAGES: LABELS AND RULED-LINE BOXES ----------
+   The boxes have no frame. They are a single line along the bottom, like a line on a register
+   where you write your name. */
+label {
+  display: block;
+  margin: 16px 0 2px;
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A label at the very top of the stub needs no extra gap. */
+.stub label {
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 8px 2px;
+  color: var(--ink);
+  font-family: var(--font-tech);
+  font-size: 16px;                           /* below 16px, some phones zoom in when you tap a box */
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--ink);       /* the ruled line */
+  border-radius: 0;
+}
+
+/* The box you are typing in gets a rust line and a faint tint, so it is easy to see. */
+input:focus {
+  outline: none;                             /* we draw our own marker below instead */
+  border-bottom-color: var(--rust);
+  background: rgba(156, 59, 38, 0.08);
+}
+
+/* The Show / Hide button is a small underlined word. */
+#toggle-password {
+  margin-top: 6px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The message area. The page script writes error lines here.
+   min-height keeps the space, so the button below does not jump when a line appears. */
+#message {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: var(--rust);
+}
+
+
+/* ---------- 6. BOTH PAGES: THE STAMP BUTTON ----------
+   The submit button is a plain frame with a double border, like an ink stamp on a document.
+   On hover it fills with ink, as if pressed. */
+.stamp-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  color: var(--ink);
+  font-family: var(--font-tech);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 3px double var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.stamp-btn:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* When someone moves through the page with a keyboard, show where they are.
+   :focus-visible only appears for keyboard use, not for ordinary taps. */
+.stamp-btn:focus-visible,
+#toggle-password:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 3px;
+}
+
+/* Small lines under the form. */
+.small-print {
+  margin: 16px 0 0;
+  font-size: 0.95rem;
+}
+
+
+/* ============================================================
+   7. THE COMPACT SIGNUP SLIP (signup.html only)
+   Same single column as before, only a little wider and with tighter gaps.
+   These rules come AFTER the earlier ones on purpose: when two rules of the same
+   strength disagree, the later one wins, so they can adjust what is set above.
+   ============================================================ */
+
+/* A little wider than the login slip (440px). */
+.form-slip-wide {
+  max-width: 520px;
+}
+
+/* Smaller gaps between the pieces, so the slip is shorter. */
+.form-slip-wide label {
+  margin-top: 10px;
+}
+
+/* The label inside the ticket stub still sits at the very top. */
+.form-slip-wide .stub label {
+  margin-top: 0;
+}
+
+.form-slip-wide .stub {
+  margin-top: 0;
+  padding: 16px 12px 8px;
+}
+
+.form-slip-wide #message {
+  min-height: 1.2em;
+  margin-top: 6px;
+}
+
+.form-slip-wide .stamp-btn {
+  margin-top: 4px;
+}
+
+.form-slip-wide .small-print {
+  margin-top: 12px;
+}

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <!-- ============================================================
      login.html  (the Log in screen)
-     Job: let a student enter their college ID and password.
-     Right now this file only builds the SCREEN. It does not log anyone in yet.
-     Logging in needs the database, which we add in a later step.
+     Idea: the front page is a notice. A login is a register you sign to get in.
+     So this is one paper notice on the same wooden board, with a keyhole,
+     a ruled line to write on, and an ink stamp to enter.
 
      How it fits:
-       - css/base.css       gives the page its basic look (already built)
-       - css/components.css will style the card, fields and button (next file)
-       - js/pages/login-page.js will make the buttons work (later file)
-       - index.html links to this page; this page links to signup.html
+       - css/home.css          the board, the paper, the fonts and the colours (shared with the front page)
+       - css/forms.css         the keyhole, ruled-line boxes and stamp button (login and signup only)
+       - js/pages/login-page.js  makes Show / Hide and the Log in button respond
+       - index.html            the link at the top goes back there
      ============================================================ -->
 <html lang="en">
 
@@ -19,74 +19,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log in - Living Yearbook</title>
 
-  <!-- The basic look. This one is switched ON because base.css exists. -->
-  <link rel="stylesheet" href="css/base.css">
+  <!-- FONTS. IMPORTANT: copy the fonts <link> line from YOUR index.html here, so this page
+       uses exactly the same fonts as the front page. The line below is the set I last recommended. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/components.css">
+  <!-- THE LOOK. Order matters: home.css first, because forms.css borrows its colours and fonts. -->
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/forms.css">
 </head>
 
 <!-- ---------- BODY: everything the person sees ---------- -->
 <body>
-  <main>
+  <main class="board">
 
-    <!-- A "card": one box that holds the whole login screen.
-         class="card" is just a label. components.css will look for this label later
-         and style the box (white background, rounded corners, soft shadow). -->
-    <section class="card">
+    <!-- A link back to the front page, written on the wood above the slip. -->
+    <p class="board-label"><a href="index.html">// Back to the notice board</a></p>
 
-      <h1>Welcome Pilgrim</h1>
+    <!-- THE SLIP. class="notice" is the paper (from home.css). "form-slip" makes it narrow and centred
+         (from forms.css). "tilt-left" gives it a tiny turn. -->
+    <article class="notice tilt-left form-slip">
+      <p class="notice-tag">Notice 101 // Entry</p>
 
-      <!-- Small friendly lines. The first says which room this is. -->
-      <p class="room-name">Builder Room</p>
-      <p class="kind-line">Your seniors left you something.</p>
+      <!-- THE KEYHOLE AND THE TITLE, in one row. The empty <span> is drawn as a keyhole by forms.css.
+           aria-hidden="true" tells screen readers to skip it, because it is only decoration. -->
+      <div class="gate-head">
+        <span class="keyhole" aria-hidden="true"></span>
+        <h1 class="title">Enter the room</h1>
+      </div>
 
-      <!-- THE FORM: a group of fields that belong together.
-           id="login-form" is a name the JavaScript file will use later to find this form.
-           novalidate is NOT used, so the browser itself checks that the boxes are filled. -->
+      <p class="tagline">Your seniors left you something.</p>
+      <div class="divider"></div>
+
+      <!-- THE FORM. These ids are the names login-page.js uses to find each piece.
+           Do not change them without changing that file too.
+           There is no "name" attribute on the inputs, on purpose: nothing can ever end up in the web address. -->
       <form id="login-form">
 
-        <!-- COLLEGE ID FIELD
-             <label for="college-id"> is the words above the box. "for" connects the label
-             to the input with the same id, so tapping the words also selects the box.
-             autocomplete="username" lets the phone offer a saved ID.
-             "required" means the browser will not accept an empty box.
-             There is deliberately no "name" attribute on the inputs. The JavaScript will read
-             them by id. Without a name, even if the form is sent by accident, nothing is put
-             in the web address, so the password can never show up there. -->
         <label for="college-id">College ID (roll number)</label>
         <input type="text" id="college-id" autocomplete="username" required>
 
-        <!-- PASSWORD FIELD
-             type="password" hides what is typed as dots.
-             The Show button next to it will switch the type between "password" and "text"
-             (this is done in login-page.js later). type="button" means this button does NOT
-             send the form; it only runs our own code. -->
         <label for="password">Password</label>
         <input type="password" id="password" autocomplete="current-password" required>
         <button type="button" id="toggle-password">Show</button>
 
-        <!-- MESSAGE AREA: empty now. If a login fails, JavaScript will write a kind line here,
-             such as "That ID or password did not match. Try again?"
-             role="alert" makes screen readers read it aloud when it appears. -->
+        <!-- Empty now. login-page.js writes error lines here. -->
         <p id="message" role="alert"></p>
 
-        <!-- THE LOG IN BUTTON
-             type="submit" means: pressing it (or pressing Enter in a box) sends the form.
-             The JavaScript will catch that moment and do the real login. -->
-        <button type="submit">Log in</button>
+        <!-- THE STAMP BUTTON. type="submit" sends the form. -->
+        <button type="submit" class="stamp-btn">Enter</button>
       </form>
 
-      <!-- Help lines under the form. -->
-      <p class="help-line">Forgot password? Ask your room approver.</p>
-      <p class="help-line">New here? <a href="signup.html">Sign up</a></p>
+      <p class="small-print">Forgot password? Ask your room approver.</p>
+      <p class="small-print">New here? <a href="signup.html">Sign up</a></p>
+    </article>
 
-    </section>
   </main>
 
-   <script src="js/pages/login-page.js"></script>
+  <!-- The code for this page. It sits at the bottom so the form already exists when the code looks for it. -->
+  <script src="js/pages/login-page.js"></script>
 
-  <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab.
-       You should see the message below. -->
+  <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab. -->
   <script>
     // console.log("login.html loaded");
   </script>

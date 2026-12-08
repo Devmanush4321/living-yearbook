@@ -1,67 +1,109 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     index.html  (the front door of the site)
-     Job: show the name of the site and two links, Log in and Sign up.
-     How it fits: this page loads css/base.css (the look) and, later,
-     js/ui.js (what the page does). The two links open other pages.
-     ============================================================ -->
+     index.html  (the front door of the site: a notice board)
+     Job: tell a visitor what this place is, and send them to Log in or Sign up.
+     The page is three paper notices pinned on a dark wooden board.
 
-<!-- Line 1 above tells the browser: "this is a modern web page".
-     Everything on the page lives inside <html> ... </html>. -->
+     How it fits:
+       - css/home.css  is the ONLY style file here. It is used instead of base.css and
+                       components.css, so login and signup keep their plain look.
+       - login.html and signup.html are where the two buttons lead.
+       - js/ui.js      (later) shared page actions
+     ============================================================ -->
 <html lang="en">
 
-<!-- ---------- HEAD: information ABOUT the page. Nothing here is shown on screen. ---------- -->
+<!-- ---------- HEAD: information about the page, not shown on screen ---------- -->
 <head>
-  <!-- Makes letters (including symbols) display correctly. -->
   <meta charset="UTF-8">
-
-  <!-- Makes the page fit a phone screen. Without it, a phone shows a tiny zoomed-out page. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- The text shown on the browser tab. -->
   <title>Living Yearbook</title>
 
-  <!-- LOADING THE LOOK:
-       This line tells the browser "go and read css/base.css, and use it to style this page".
-       The browser reads this file first, so the page looks right from the start.-->
-      <link rel="stylesheet" href=css/base.css">
+  <!-- FONTS. These three lines ask Google Fonts for two fonts:
+       Uncial Antiqua (old-looking letters) and Share Tech Mono (machine-like letters).
+       The first two lines open the connection early so the page loads faster.
+       display=swap means: show the page at once in a fallback font, then switch when the
+       fonts arrive. So a slow internet never leaves you looking at a blank page. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <!-- THE LOOK for this page. -->
+  <link rel="stylesheet" href="css/home.css">
 </head>
 
-<!-- ---------- BODY: everything the person actually sees ---------- -->
+<!-- ---------- BODY: everything the person sees ---------- -->
 <body>
-  <!-- <main> marks the main content. In base.css, "main" gets the centred narrow column,
-       so everything inside this block is placed in that column. -->
-  <main>
-    <!-- Big heading. base.css decides its size and spacing. -->
-    <h1>Living Yearbook</h1>
 
-    <!-- One line of text under the heading (a "paragraph"). -->
-    <p>A college that remembers itself.</p>
+  <!-- <main class="board"> is the dark wooden board. home.css makes it a centred column. -->
+  <main class="board">
 
-    <p>
-      <!-- A link. When tapped, the browser opens the file named in href.
-           login.html does not exist yet, so for now this shows "file not found". -->
-      <a href="login.html">Log in</a>
+    <!-- A line written on the wood itself, above the first sheet. "&middot;" shows a small centre dot. -->
+    <p class="board-label">// Notice board &middot; Builder Room</p>
 
-      <!-- A line break: moves the next link to a new line. -->
-      <br>
 
-      <!-- Same idea. This one will open signup.html once we build it. -->
-      <a href="signup.html">Sign up</a>
-    </p>
+    <!-- ===== NOTICE 1: what this place is =====
+         <article> is one self-contained piece. class="notice" makes it a sheet of paper.
+         class="tilt-left" turns it a tiny bit. Each sheet gets a pin from home.css. -->
+     <div class="slips">
+     <article class="notice tilt-left">
+      <p class="notice-tag">Notice 001</p>
+      <h1 class="title">Living Yearbook</h1>
+      <p class="tagline">An archieve that shelters the ideas of the past.</p>
+
+      <!-- An empty block, drawn as a dashed line by home.css. -->
+      <div class="divider"></div>
+
+      <p>
+        Forum to just talk and share as normal. The board keeps the info in packets by semester,
+        and ships it to juniors when they reach the same point.
+      </p>
+    </article>
+
+
+    <!-- ===== NOTICE 2: the four kinds of post =====
+         <ul> is a list and <li> is one item. .stamps and .stamp turn the list into
+         a row of stamped words. Failure gets an extra label, stamp-failure, for the rust colour. -->
+    <article class="notice tilt-right">
+      <p class="notice-tag">Notice 002 // Kinds of post</p>
+      <h2>Four kinds of post</h2>
+     
+      <ul class="stamps">
+        <li class="stamp">Note</li>
+        <li class="stamp stamp-failure">Unsuccessful Efforts</li>
+        <li class="stamp">Project</li>
+        <li class="stamp">Question</li>
+      </ul>
+
+      <p>What went wrong is the advice hardest to find. Efforts are always rewarded & failures preserved</p>
+    </article>
+    </div>
+
+    <!-- ===== NOTICE 3: the way in =====
+         These are links (<a>) that look like tickets. They still work like links:
+         tapping one opens the file named in href.
+         The second one has two labels: "ticket" for the shared shape and "ticket-quiet"
+         for the plain, unfilled version. -->
+    <article class="notice tilt-left">
+      <p class="notice-tag">Notice 003 // Entry</p>
+      <h2>Enter the room</h2>
+
+      <div class="ticket-row">
+        <a class="ticket" href="login.html">Log in</a>
+        <a class="ticket ticket-quiet" href="signup.html">Sign up</a>
+      </div>
+
+      <p class="small-print">Closed to this college. An invite code is needed to join.</p>
+    </article>
+    
+
   </main>
 
-  <!-- LOADING THE ACTIONS:
-       This line would load js/ui.js, a file of instructions for what the page DOES.
-       It sits at the very bottom on purpose: the page appears first, then the code runs,
-       so the code can find the heading and links because they already exist.
-       Switched off for now because ui.js does not exist yet. -->
+  <!-- The code file for this page. Switched OFF because ui.js does not exist yet.
+       It sits at the bottom so the page appears first, then the code runs. -->
   <!-- <script src="js/ui.js"></script> -->
 
-  <!-- DEBUG BLOCK: a tiny piece of JavaScript written directly in the page.
-       The line inside starts with //, which means "ignore this line".
-       To use it: delete the // , save, refresh, press F12, open the Console tab.
-       You will see "index.html loaded". That proves the browser reached the bottom of the page. -->
+  <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab.
+       You should see "index.html loaded". -->
   <script>
     // console.log("index.html loaded");
   </script>

@@ -1,0 +1,282 @@
+/* ============================================================
+   css/home.css
+   Job: the look of the FRONT DOOR only (index.html): an old notice board
+   with paper notices pinned on it, with a little machine-like lettering.
+
+   How it fits: index.html loads this file INSTEAD OF base.css and components.css.
+   That keeps this loud look away from login and signup, which stay plain for now.
+   Because it stands alone, it makes its own named values (colours, fonts) below.
+
+   Fonts: two fonts are loaded from Google Fonts in index.html.
+     "Uncial Antiqua"  = old carved-looking letters, used for titles only
+     "Share Tech Mono" = machine-like letters, used for everything else
+   If the internet is slow or off, the fallback fonts named after them are used,
+   so the page still works, only with a plainer look.
+   ============================================================ */
+
+
+/* ---------- 1. NAMED VALUES ----------
+   Same idea as before: a label for a value, so we change it in one place.
+   The colours are earth colours only: burnt wood, old paper, ink, rust, brass. */
+:root {
+  --board: #a07f58	;            /* the board: very dark burnt wood */
+  --board-line: #8a6a46;       /* the gaps between planks, a little darker */
+  --paper: #f6edd2;            /* old paper */
+  --ink: #2a1d12;              /* dark brown ink, softer than pure black */
+  --ink-soft: #5a4631;         /* lighter ink for quieter text */
+  --rust: #a8412a;             /* the one warning colour: rust red */
+  --brass: #c79a3b;            /* dull gold, used on the dark board */
+  --font-title: "IM Fell English SC", Georgia, serif;
+--font-tech: "Special Elite", "Courier New", monospace;
+--font-body: "Crimson Text", Georgia, serif;   /* new line */
+}
+
+
+/* ---------- 2. BASIC SETTINGS ---------- */
+* {
+  box-sizing: border-box;      /* padding stays inside the width you ask for */
+}
+
+/* ---------- 3. THE BOARD (the whole page) ----------
+   The background is drawn with CSS only, no picture files to download.
+   repeating-linear-gradient draws a thin dark line every 120px, which reads as planks. */
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  background-color: var(--board);
+  background-image: repeating-linear-gradient(
+    90deg,                                  /* left to right */
+    transparent 0,
+    transparent 118px,
+    var(--board-line) 118px,
+    var(--board-line) 120px                 /* a 2px dark line ends each 120px */
+  );
+}
+
+/* The column that holds everything. It stops at 560px so a laptop shows a board, not a wide page. */
+.board {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* The small label above the first notice, written on the wood itself. */
+.board-label {
+  margin: 0 0 28px;
+  color: var(--paper);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;                   /* space between letters */
+  text-transform: uppercase;
+}
+
+
+/* ---------- 4. A NOTICE (one sheet of paper) ----------
+   Every sheet in index.html has class="notice".
+   position: relative lets the pin (section 5) be placed against this sheet's corner.
+   The outline draws a thin inked border a little inside the edge, like a printed frame.
+   The box-shadow gives it a hard edge shadow plus a soft one, so it looks pinned above the wood. */
+.notice {
+  position: relative;
+  margin: 0 0 32px;
+  padding: 28px 20px 22px;
+  background: var(--paper);
+  outline: 1px solid var(--ink-soft);
+  outline-offset: -8px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 12px 18px rgba(0, 0, 0, 0.35);
+}
+.notice::after {
+  content: "";
+  position: absolute;
+  inset: 0;                         /* the same size as the slip */
+  z-index: -1;                      /* behind the text, in front of the wood */
+  background: var(--paper);
+  box-shadow: inset 0 0 18px rgba(120, 90, 40, 0.25);   /* slightly aged edges */
+  clip-path: polygon(
+    0 6px, 4% 0, 12% 4px, 23% 1px, 36% 5px, 48% 0, 61% 4px, 74% 1px, 88% 5px, 96% 0, 100% 5px,
+    99% 22%, 100% 38%, 98.5% 55%, 100% 71%, 99% 88%, 100% calc(100% - 5px),
+    95% 100%, 86% calc(100% - 6px), 74% calc(100% - 1px), 62% calc(100% - 7px),
+    50% calc(100% - 2px), 38% calc(100% - 6px), 25% 100%, 13% calc(100% - 5px),
+    5% calc(100% - 1px), 0 calc(100% - 6px),
+    1% 80%, 0 62%, 1.5% 45%, 0 27%, 1% 12%
+  );
+}
+/* Two small tilts, so the sheets do not look perfectly machine placed. */
+.tilt-left  { transform: rotate(-0.8deg); }
+.tilt-right { transform: rotate(0.7deg); }
+
+/* DEBUG BLOCK: remove the slash-star and star-slash to draw a red outline around each notice
+   and see where each box starts and ends. */
+/*
+.notice {
+  outline: 2px solid red;
+  outline-offset: 0;
+}
+*/
+
+
+/* ---------- 5. THE PIN ----------
+   ::before adds an extra little shape at the start of an element, without writing it in the HTML.
+   Here it is a small rust circle at the top centre of each notice.
+   top: -8px moves it half outside the paper. left: 50% plus the negative margin centres it. */
+.notice::before {
+  content: "";                              /* a shape needs content, even if empty */
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--rust);
+  border-radius: 50%;                       /* 50% turns a square into a circle */
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+
+/* ---------- 6. TEXT ON THE PAPER ---------- */
+
+/* The small number line at the top of each notice, like a file reference. */
+.notice-tag {
+  margin: 0 0 10px;
+  color: var(--rust);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Titles use the old-looking font. h1 is the site name, h2 is a notice heading. */
+.title,
+h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-weight: normal;                      /* this font already looks heavy */
+  line-height: 1.15;
+}
+
+.title { font-size: 2.4rem; }
+h2     { font-size: 1.5rem; }
+
+.tagline {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+/* A dashed line to separate parts of a notice. */
+.divider {
+  margin: 16px 0;
+  border-top: 2px dashed var(--ink-soft);
+}
+
+
+/* ---------- 7. STAMPS (the four kinds of post) ----------
+   Each <li class="stamp"> looks like a rubber stamp pressed on the paper:
+   a plain border, capital letters, and a tiny tilt.
+   The Failure stamp gets the rust colour, because failures are the thing this site never throws away. */
+.stamps {
+  display: flex;                            /* put the stamps in a row */
+  flex-wrap: wrap;                          /* and let them drop to the next line on a narrow phone */
+  gap: 10px;
+  margin: 12px 0 16px;
+  padding: 0;                               /* remove the list's default left space */
+  list-style: none;                         /* remove the bullet dots */
+}
+
+.stamp {
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid var(--ink);
+  transform: rotate(-2deg);
+}
+
+.stamp-failure {
+  color: var(--rust);
+  border-color: var(--rust);
+}
+
+
+/* ---------- 8. THE TWO ENTRY BUTTONS ----------
+   These are links that look like tickets. ::before and ::after add square brackets
+   around the words, for a machine-like look, without changing the HTML text. */
+.ticket-row {
+  display: flex;
+  flex-direction: column;                   /* one under the other */
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.ticket {
+  display: block;
+  padding: 14px 16px;
+  text-align: center;
+  text-decoration: none;                    /* remove the link underline */
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.ticket::before { content: "[ "; }
+.ticket::after  { content: " ]"; }
+
+/* The second button is the quiet one: no fill, ink border. */
+.ticket-quiet {
+  color: var(--ink);
+  background: transparent;
+}
+
+/* Mouse over: the first turns rust. The quiet one fills with ink. */
+.ticket:hover        { background: var(--rust); border-color: var(--rust); }
+.ticket-quiet:hover  { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+
+/* When someone moves through the page with the keyboard, show where they are.
+   :focus-visible only appears for keyboard use, not for ordinary taps. */
+.ticket:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 9. SMALL PRINT ---------- */
+.small-print {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.notice-clip::before {
+  top: -12px;
+  width: 36px;
+  height: 24px;
+  margin-left: -18px;
+  background: var(--ink);
+  border-top: 6px solid var(--brass);
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);   /* narrower at the top */
+}
+/* The two top slips, side by side */
+.slips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+/* Inside the grid, the gap does the spacing, so remove the slip's own bottom margin */
+.slips .notice {
+  margin: 0;
+}
+
+/* The login slip: a fixed width, centred under the other two */
+.notice-gate {
+  max-width: 420px;
+  margin: 0 auto 32px;
+}

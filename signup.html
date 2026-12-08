@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <!-- ============================================================
      signup.html  (the Sign up screen)
-     Job: let a new student ask to join the room by entering the room's invite code,
-     their college ID, an optional display name, and a password they create.
-     Right now this file only builds the SCREEN. It does not create any account yet.
-     Creating an account needs the database, which we add in a later step.
+     Idea: the front page is a notice. A signup is a form pinned on the board.
+     It has a tear-off ticket stub for the invite code and an ink stamp to join.
+     One column, a little wider and tighter than the login slip, so it stays short.
 
      How it fits:
-       - css/base.css        basic look (already built)
-       - css/components.css  look of the boxes and buttons (already built, reused here as it is)
-       - js/pages/signup-page.js will make the buttons work (next file)
-       - login.html links here, and this page links back to login.html
+       - css/home.css            the board, the paper, the fonts and the colours (shared with the front page)
+       - css/forms.css           the ticket stub, ruled-line boxes, stamp button and the compact signup rules
+       - js/pages/signup-page.js  makes Show / Hide and the Sign up button respond
+       - index.html              the link at the top goes back there
      ============================================================ -->
 <html lang="en">
 
@@ -20,70 +19,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign up - Living Yearbook</title>
 
-  <!-- Both look files are switched ON, because both exist.
-       base.css must come first, because components.css uses the named values made in base.css. -->
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
+  <!-- FONTS. IMPORTANT: copy the fonts <link> line from YOUR index.html here, so this page
+       uses exactly the same fonts as the front page. The line below is the set I last recommended. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <!-- THE LOOK. Order matters: home.css first, because forms.css borrows its colours and fonts. -->
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/forms.css">
 </head>
 
 <!-- ---------- BODY: everything the person sees ---------- -->
 <body>
-  <main>
+  <main class="board">
 
-    <!-- The same "card" area as login.html, so both screens line up the same way. -->
-    <section class="card">
+    <!-- A link back to the front page, written on the wood above the slip. -->
+    <p class="board-label"><a href="index.html">// Back to the notice board</a></p>
 
-      <h1>Join the room</h1>
-      <p class="room-name">Builder Room</p>
-      <p class="kind-line">Leave something for those who come after you.</p>
+    <!-- THE SLIP. "form-slip-wide" makes it a little wider than the login slip and tightens the gaps
+         inside it (rules at the end of forms.css). "tilt-right" turns it the other way from the login slip. -->
+    <article class="notice tilt-right form-slip form-slip-wide">
+      <p class="notice-tag">Notice 102 // Join</p>
+      <h1 class="title">Join the room</h1>
+      <p class="tagline">Leave something for those who come after you.</p>
 
-      <!-- THE FORM. id="signup-form" is the name the JavaScript will use to find it. -->
+      <!-- THE FORM. These ids are the names signup-page.js uses to find each piece.
+           Do not change them without changing that file too. -->
       <form id="signup-form">
 
-        <!-- INVITE CODE
-             The code a room approver shares with you. Without it, nobody outside the room can join.
-             autocomplete="off" stops the phone from offering to fill in old codes. -->
-        <label for="invite-code">Invite code</label>
-        <input type="text" id="invite-code" autocomplete="off" required>
+        <!-- THE TICKET STUB: the invite code sits in a box with a dashed bottom edge,
+             like the perforation on a ticket. .stub-tag is the small "Admit one" word on its top border. -->
+        <div class="stub">
+          <span class="stub-tag">Admit one</span>
+          <label for="invite-code">Invite code</label>
+          <input type="text" id="invite-code" autocomplete="off" required>
+        </div>
 
-        <!-- COLLEGE ID
-             The same id name (college-id) as on login.html. That is fine, because the two pages
-             are separate files, so the names never meet. -->
         <label for="college-id">College ID (roll number)</label>
         <input type="text" id="college-id" autocomplete="username" required>
 
-        <!-- DISPLAY NAME
-             Optional, as in our plan. There is no "required" word, so it can be left empty. -->
+        <!-- The display name has no "required", so it can be left empty. -->
         <label for="display-name">Display name (optional)</label>
         <input type="text" id="display-name" autocomplete="nickname">
 
-        <!-- PASSWORD
-             autocomplete="new-password" tells the phone "this is a NEW password", so it can offer
-             to make and save a strong one, instead of filling in an old one.
-             minlength="8" makes the browser refuse anything shorter than 8 characters.
-             8 is our own choice. We can change it later.
-             The Show button works exactly like on the login page. -->
-        <label for="password">Create a password (at least 8 characters)</label>
+        <!-- autocomplete="new-password" tells the phone this is a NEW password, so it can offer a strong one.
+             minlength="8" makes the browser refuse anything shorter than 8 characters. -->
+        <label for="password">Create a password (8+ characters)</label>
         <input type="password" id="password" autocomplete="new-password" minlength="8" required>
         <button type="button" id="toggle-password">Show</button>
 
-        <!-- MESSAGE AREA: empty now. JavaScript will write here, for example
-             "That invite code did not work." components.css already makes it red. -->
+        <!-- Empty now. signup-page.js writes error lines here. -->
         <p id="message" role="alert"></p>
 
-        <!-- THE SIGN UP BUTTON. type="submit" sends the form. -->
-        <button type="submit">Sign up</button>
+        <!-- THE STAMP BUTTON. type="submit" sends the form. -->
+        <button type="submit" class="stamp-btn">Join</button>
       </form>
 
-      <!-- Help line, with a link back to the login screen. -->
-      <p class="help-line">Already have an account? <a href="login.html">Log in</a></p>
+      <p class="small-print">Already have an account? <a href="login.html">Log in</a></p>
+    </article>
 
-    </section>
   </main>
 
-  <!-- The code file for this page. Switched OFF until we build it (next file).
-       It sits at the bottom so the form already exists when the code looks for it. -->
-  <!-- <script src="js/pages/signup-page.js"></script> -->
+  <!-- The code for this page. It sits at the bottom so the form already exists when the code looks for it. -->
+  <script src="js/pages/signup-page.js"></script>
 
   <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab. -->
   <script>

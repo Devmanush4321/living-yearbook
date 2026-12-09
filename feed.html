@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Builder Room — Living Yearbook</title>
+  <link rel="stylesheet" href="css/room.css" />
+</head>
+<body>
+  <div class="board-frame">
+    <header class="top-strip">
+      <a href="index.html" class="back-link">// BACK TO THE NOTICE BOARD</a>
+      <span class="room-stamp">ARCHIVE // BUILDER ROOM</span>
+    </header>
+
+    <main class="ledger">
+      <span class="pin pin-tl" aria-hidden="true"></span>
+      <span class="pin pin-tr" aria-hidden="true"></span>
+
+      <section class="toolbar">
+        <div class="breadcrumbs">
+          <span class="crumb active">■ Builder Room</span>
+          <span class="crumb-divider">/</span>
+          <span class="crumb muted">All Semesters</span>
+        </div>
+
+        <nav class="tabs" aria-label="Sort topics">
+          <a href="#latest" class="tab active">Latest</a>
+          <a href="#new" class="tab">New <span class="badge">2</span></a>
+          <a href="#top" class="tab">Top</a>
+        </nav>
+
+        <details class="composer-toggle">
+          <summary class="btn-pin">+ PIN A TOPIC</summary>
+          <form class="composer-card" action="#" method="post">
+            <div class="composer-meta">NEW ENTRY // LEAVE SOMETHING FOR YOUR JUNIORS</div>
+            <input
+              type="text"
+              class="composer-input"
+              placeholder="What broke at 3 AM and how did you survive it?"
+              required
+            />
+            <div class="composer-footer">
+              <select class="composer-select" aria-label="Kind of post">
+                <option>UNSUCCESSFUL EFFORTS</option>
+                <option>PROJECT</option>
+                <option>NOTE</option>
+                <option>QUESTION</option>
+              </select>
+              <input type="text" class="composer-tag" placeholder="#Sem4, #Hardware..." />
+              <button type="submit" class="btn-stamp">STAMP &amp; POST</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <table class="topic-table">
+        <thead>
+          <tr>
+            <th class="col-topic">Topic</th>
+            <th class="col-posters" aria-label="Participants"></th>
+            <th class="col-num">Replies</th>
+            <th class="col-num">Views</th>
+            <th class="col-activity">Activity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="topic-row is-read">
+            <td>
+              <div class="title-line">
+                <span class="icon-lock" title="Sealed in archive">🔒</span>
+                <a href="#" class="topic-link">About the Builder Room — Read before pinning your first failure</a>
+              </div>
+              <div class="meta-line">
+                <span class="stamp stamp-note">NOTE</span>
+                <span class="tag">#pinned</span>
+              </div>
+            </td>
+            <td>
+              <div class="avatars">
+                <span class="avatar" style="--bg:#5c4d3c">A</span>
+              </div>
+            </td>
+            <td class="col-num">0</td>
+            <td class="col-num">142</td>
+            <td class="col-activity">Aug 20</td>
+          </tr>
+
+          <tr class="topic-row is-read">
+            <td>
+              <div class="title-line">
+                <span class="icon-tick" title="Verified fix by seniors">✓</span>
+                <a href="#" class="topic-link">Spent 14 hours debugging I2C bus lockup — turns out jumper wire was broken inside</a>
+              </div>
+              <div class="meta-line">
+                <span class="stamp stamp-fail">UNSUCCESSFUL EFFORTS</span>
+                <span class="tag">#Sem4</span>
+                <span class="tag">#hardware</span>
+              </div>
+            </td>
+            <td>
+              <div class="avatars">
+                <span class="avatar" style="--bg:#b83b2a">R</span>
+                <span class="avatar" style="--bg:#2b6e44">K</span>
+                <span class="avatar" style="--bg:#3b5998">S</span>
+              </div>
+            </td>
+            <td class="col-num hot">6</td>
+            <td class="col-num">84</td>
+            <td class="col-activity">3h</td>
+          </tr>
+
+          <tr class="topic-row is-unread">
+            <td>
+              <div class="title-line">
+                <a href="#" class="topic-link">Autonomous lane detection dataset from campus roads (open for juniors)</a>
+                <span class="unread-dot" title="Fresh ink (unread)"></span>
+              </div>
+              <div class="meta-line">
+                <span class="stamp stamp-project">PROJECT</span>
+                <span class="tag">#Sem6</span>
+                <span class="tag">#opencv</span>
+              </div>
+            </td>
+            <td>
+              <div class="avatars">
+                <span class="avatar" style="--bg:#7d3c98">T</span>
+                <span class="avatar" style="--bg:#ca6f1e">M</span>
+              </div>
+            </td>
+            <td class="col-num hot">3</td>
+            <td class="col-num">49</td>
+            <td class="col-activity">5h</td>
+          </tr>
+
+          <tr class="topic-row is-unread">
+            <td>
+              <div class="title-line">
+                <a href="#" class="topic-link">Does anyone still have the 8085 Microprocessor lab manual that isn't 144p?</a>
+                <span class="unread-dot" title="Fresh ink (unread)"></span>
+              </div>
+              <div class="meta-line">
+                <span class="stamp stamp-question">QUESTION</span>
+                <span class="tag">#Sem5</span>
+              </div>
+            </td>
+            <td>
+              <div class="avatars">
+                <span class="avatar" style="--bg:#2e4053">J</span>
+              </div>
+            </td>
+            <td class="col-num">0</td>
+            <td class="col-num">19</td>
+            <td class="col-activity">11h</td>
+          </tr>
+
+          <tr class="topic-row is-read">
+            <td>
+              <div class="title-line">
+                <a href="#" class="topic-link">Tried to train YOLOv8 on a 4GB laptop GPU — smell of burnt plastic, 0/10 recommend</a>
+              </div>
+              <div class="meta-line">
+                <span class="stamp stamp-fail">UNSUCCESSFUL EFFORTS</span>
+                <span class="tag">#Sem6</span>
+                <span class="tag">#ml</span>
+              </div>
+            </td>
+            <td>
+              <div class="avatars">
+                <span class="avatar" style="--bg:#117a65">D</span>
+                <span class="avatar" style="--bg:#922b21">P</span>
+              </div>
+            </td>
+            <td class="col-num hot">11</td>
+            <td class="col-num">118</td>
+            <td class="col-activity">1d</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+</body>
+</html>

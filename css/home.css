@@ -219,8 +219,8 @@ p {
   text-decoration: none;                    /* remove the link underline */
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--ink);
+  background: transparent;
   border: 2px solid var(--ink);
 }
 
@@ -234,9 +234,17 @@ p {
 }
 
 /* Mouse over: the first turns rust. The quiet one fills with ink. */
-.ticket:hover        { background: var(--rust); border-color: var(--rust); }
-.ticket-quiet:hover  { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-
+.ticket:hover {
+  color: var(--rust);
+  border-color: var(--rust);
+}
+.ticket-quiet {
+  color: var(--ink);
+  background: transparent;
+}
+.ticket:not(.ticket-quiet) {
+  border-width: 4px;
+}
 /* When someone moves through the page with the keyboard, show where they are.
    :focus-visible only appears for keyboard use, not for ordinary taps. */
 .ticket:focus-visible {

@@ -1,183 +1,255 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     feed.html  (the Room feed screen, inside the room)
+     Job: show the room's topics, newest first, one pinned topic, labels to filter by,
+     and a way to start a new topic.
+
+     The layout copies the e-Yantra forum: a top bar, a left sidebar (menu, labels, semesters),
+     and in the middle a room header, semester cards, tabs, and a list with
+     Topic / People / Replies / Views / Activity columns.
+
+     RIGHT NOW the topics are 5 SAMPLES typed into the HTML. That is on purpose: we make the
+     screen right with fake content first. Later, js/pages/feed-page.js will ask data.js for the
+     real posts and build rows with exactly this same markup.
+     So each sample row below is also the TEMPLATE for the real rows.
+
+     How it fits:
+       - css/room.css          the whole look of this page (it stands alone, no home.css here)
+       - js/pages/feed-page.js (later) builds the real rows from data.js
+       - new-post.html and post.html  are where "New post" and each title lead (not built yet)
+     ============================================================ -->
 <html lang="en">
+
+<!-- ---------- HEAD: information about the page, not shown on screen ---------- -->
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Builder Room — Living Yearbook</title>
-  <link rel="stylesheet" href="css/room.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Builder Room - Living Yearbook</title>
+
+  <!-- THE LOOK. Only room.css here. No fonts are downloaded: the page uses the font already on the device. -->
+  <link rel="stylesheet" href="css/room.css">
 </head>
+
+<!-- ---------- BODY: everything the person sees ---------- -->
 <body>
-  <div class="board-frame">
-    <header class="top-strip">
-      <a href="index.html" class="back-link">// BACK TO THE NOTICE BOARD</a>
-      <span class="room-stamp">ARCHIVE // BUILDER ROOM</span>
-    </header>
 
-    <main class="ledger">
-      <span class="pin pin-tl" aria-hidden="true"></span>
-      <span class="pin pin-tr" aria-hidden="true"></span>
+  <!-- ===== THE ICON SPRITE =====
+       All the small icons are drawn once, here, and hidden.
+       Each <symbol> is one icon with an id. Anywhere on the page we show an icon with:
+           <svg class="icon"><use href="#i-lock"></use></svg>
+       "#i-lock" points at the symbol with that id. This way each icon is written once, however
+       many times it is used, and there are no image files to download.
+       stroke="currentColor" means "draw in the same colour as the text around it". -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4-1-6z" fill="currentColor"/><path d="M12 13v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
 
-      <section class="toolbar">
-        <div class="breadcrumbs">
-          <span class="crumb active">■ Builder Room</span>
-          <span class="crumb-divider">/</span>
-          <span class="crumb muted">All Semesters</span>
-        </div>
+  <!-- ===== TOP BAR =====
+       The menu button, the name, and on the right a search icon and the signed-in person's initial.
+       The menu and search buttons do nothing yet. The menu matters on phones, where the sidebar is hidden. -->
+  <header class="topbar">
+    <button type="button" class="icon-btn" aria-label="Menu"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    <a class="brand" href="feed.html">Living <span>Yearbook</span></a>
+    <div class="top-right">
+      <button type="button" class="icon-btn" aria-label="Search"><svg class="icon"><use href="#i-search"></use></svg></button>
+      <span class="avatar av3" title="You">T</span>
+    </div>
+  </header>
 
-        <nav class="tabs" aria-label="Sort topics">
-          <a href="#latest" class="tab active">Latest</a>
-          <a href="#new" class="tab">New <span class="badge">2</span></a>
-          <a href="#top" class="tab">Top</a>
-        </nav>
+  <!-- ===== THE TWO COLUMNS: sidebar and main =====
+       room.css puts them side by side on a wide screen and one above the other on a phone. -->
+  <div class="room-shell">
 
-        <details class="composer-toggle">
-          <summary class="btn-pin">+ PIN A TOPIC</summary>
-          <form class="composer-card" action="#" method="post">
-            <div class="composer-meta">NEW ENTRY // LEAVE SOMETHING FOR YOUR JUNIORS</div>
-            <input
-              type="text"
-              class="composer-input"
-              placeholder="What broke at 3 AM and how did you survive it?"
-              required
-            />
-            <div class="composer-footer">
-              <select class="composer-select" aria-label="Kind of post">
-                <option>UNSUCCESSFUL EFFORTS</option>
-                <option>PROJECT</option>
-                <option>NOTE</option>
-                <option>QUESTION</option>
-              </select>
-              <input type="text" class="composer-tag" placeholder="#Sem4, #Hardware..." />
-              <button type="submit" class="btn-stamp">STAMP &amp; POST</button>
-            </div>
-          </form>
-        </details>
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+
+      <!-- The menu links. "is-current" marks the page we are on. -->
+      <ul class="side-nav">
+        <li><a class="side-item is-current" href="feed.html"><svg class="icon"><use href="#i-layers"></use></svg>Topics</a></li>
+        <li><a class="side-item" href="#"><svg class="icon"><use href="#i-user"></use></svg>My posts</a></li>
+        <li><a class="side-item" href="#"><svg class="icon"><use href="#i-bookmark"></use></svg>Saved</a></li>
+      </ul>
+
+      <!-- THE LABEL FILTER. One button per label, each with its coloured square.
+           data-label="..." is a custom note attached to a tag, for the JavaScript to read.
+           Later, feed-page.js will listen for clicks on #label-filter and show only the rows
+           whose data-label matches. "is-active" marks the chosen one. -->
+      <section class="side-labels">
+        <p class="side-head">Labels <svg class="icon"><use href="#i-down"></use></svg></p>
+        <ul class="side-list" id="label-filter">
+          <li><button type="button" class="side-item is-active" data-label="All"><svg class="icon"><use href="#i-list"></use></svg>All labels</button></li>
+          <li><button type="button" class="side-item" data-label="Note"><span class="cat-sq cat-note"></span>Note</button></li>
+          <li><button type="button" class="side-item" data-label="Failure"><span class="cat-sq cat-failure"></span>Failure</button></li>
+          <li><button type="button" class="side-item" data-label="Project"><span class="cat-sq cat-project"></span>Project</button></li>
+          <li><button type="button" class="side-item" data-label="Question"><span class="cat-sq cat-question"></span>Question</button></li>
+        </ul>
       </section>
 
-      <table class="topic-table">
-        <thead>
-          <tr>
-            <th class="col-topic">Topic</th>
-            <th class="col-posters" aria-label="Participants"></th>
-            <th class="col-num">Replies</th>
-            <th class="col-num">Views</th>
-            <th class="col-activity">Activity</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="topic-row is-read">
-            <td>
-              <div class="title-line">
-                <span class="icon-lock" title="Sealed in archive">🔒</span>
-                <a href="#" class="topic-link">About the Builder Room — Read before pinning your first failure</a>
-              </div>
-              <div class="meta-line">
-                <span class="stamp stamp-note">NOTE</span>
-                <span class="tag">#pinned</span>
-              </div>
-            </td>
-            <td>
-              <div class="avatars">
-                <span class="avatar" style="--bg:#5c4d3c">A</span>
-              </div>
-            </td>
-            <td class="col-num">0</td>
-            <td class="col-num">142</td>
-            <td class="col-activity">Aug 20</td>
-          </tr>
+      <!-- THE SEMESTER TAGS, like the forum's tag list. -->
+      <section class="side-sems">
+        <p class="side-head">Semesters <svg class="icon"><use href="#i-down"></use></svg></p>
+        <ul class="side-list">
+          <li><a class="side-item" href="#"><svg class="icon"><use href="#i-tag"></use></svg>odd-sem-2026</a></li>
+          <li><a class="side-item" href="#"><svg class="icon"><use href="#i-tag"></use></svg>even-sem-2026</a></li>
+          <li><a class="side-item" href="#"><svg class="icon"><use href="#i-tag"></use></svg>odd-sem-2025</a></li>
+        </ul>
+      </section>
+    </aside>
 
-          <tr class="topic-row is-read">
-            <td>
-              <div class="title-line">
-                <span class="icon-tick" title="Verified fix by seniors">✓</span>
-                <a href="#" class="topic-link">Spent 14 hours debugging I2C bus lockup — turns out jumper wire was broken inside</a>
-              </div>
-              <div class="meta-line">
-                <span class="stamp stamp-fail">UNSUCCESSFUL EFFORTS</span>
-                <span class="tag">#Sem4</span>
-                <span class="tag">#hardware</span>
-              </div>
-            </td>
-            <td>
-              <div class="avatars">
-                <span class="avatar" style="--bg:#b83b2a">R</span>
-                <span class="avatar" style="--bg:#2b6e44">K</span>
-                <span class="avatar" style="--bg:#3b5998">S</span>
-              </div>
-            </td>
-            <td class="col-num hot">6</td>
-            <td class="col-num">84</td>
-            <td class="col-activity">3h</td>
-          </tr>
+    <!-- ===== MAIN ===== -->
+    <main class="feed">
 
-          <tr class="topic-row is-unread">
-            <td>
-              <div class="title-line">
-                <a href="#" class="topic-link">Autonomous lane detection dataset from campus roads (open for juniors)</a>
-                <span class="unread-dot" title="Fresh ink (unread)"></span>
-              </div>
-              <div class="meta-line">
-                <span class="stamp stamp-project">PROJECT</span>
-                <span class="tag">#Sem6</span>
-                <span class="tag">#opencv</span>
-              </div>
-            </td>
-            <td>
-              <div class="avatars">
-                <span class="avatar" style="--bg:#7d3c98">T</span>
-                <span class="avatar" style="--bg:#ca6f1e">M</span>
-              </div>
-            </td>
-            <td class="col-num hot">3</td>
-            <td class="col-num">49</td>
-            <td class="col-activity">5h</td>
-          </tr>
+      <!-- THE ROOM HEADER: the name and a short description. -->
+      <section class="room-head">
+        <h1 class="room-title"><span class="cat-sq cat-room"></span><svg class="icon"><use href="#i-lock"></use></svg>Builder Room</h1>
+        <p class="room-desc">
+          Seniors and juniors share what worked, what failed and what they built.
+          Everything is filed by semester and kept for the next batch. Failures are always kept.
+        </p>
+      </section>
 
-          <tr class="topic-row is-unread">
-            <td>
-              <div class="title-line">
-                <a href="#" class="topic-link">Does anyone still have the 8085 Microprocessor lab manual that isn't 144p?</a>
-                <span class="unread-dot" title="Fresh ink (unread)"></span>
-              </div>
-              <div class="meta-line">
-                <span class="stamp stamp-question">QUESTION</span>
-                <span class="tag">#Sem5</span>
-              </div>
-            </td>
-            <td>
-              <div class="avatars">
-                <span class="avatar" style="--bg:#2e4053">J</span>
-              </div>
-            </td>
-            <td class="col-num">0</td>
-            <td class="col-num">19</td>
-            <td class="col-activity">11h</td>
-          </tr>
+      <!-- THE SEMESTER CARDS: one per semester, like the forum's Stage 1 and Stage 2 cards. -->
+      <div class="sem-cards">
+        <a class="sem-card" href="#"><svg class="icon"><use href="#i-lock"></use></svg>Odd sem 2026</a>
+        <a class="sem-card" href="#"><svg class="icon"><use href="#i-lock"></use></svg>Even sem 2026</a>
+      </div>
 
-          <tr class="topic-row is-read">
-            <td>
-              <div class="title-line">
-                <a href="#" class="topic-link">Tried to train YOLOv8 on a 4GB laptop GPU — smell of burnt plastic, 0/10 recommend</a>
-              </div>
-              <div class="meta-line">
-                <span class="stamp stamp-fail">UNSUCCESSFUL EFFORTS</span>
-                <span class="tag">#Sem6</span>
-                <span class="tag">#ml</span>
-              </div>
-            </td>
-            <td>
-              <div class="avatars">
-                <span class="avatar" style="--bg:#117a65">D</span>
-                <span class="avatar" style="--bg:#922b21">P</span>
-              </div>
-            </td>
-            <td class="col-num hot">11</td>
-            <td class="col-num">118</td>
-            <td class="col-activity">1d</td>
-          </tr>
-        </tbody>
-      </table>
+      <!-- FILTERS AND TABS. The three boxes look like drop-down menus (the chevron) but do nothing yet:
+           the sidebar already filters by label, and these come later. Only "Latest" will work first.
+           "Top" needs the "this helped me" count, which is Stage 3.
+           The small number on "New" is how many topics you have not seen. -->
+      <div class="controls">
+        <button type="button" class="filter-btn">Builder Room <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        <button type="button" class="filter-btn">All labels <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        <button type="button" class="filter-btn">All semesters <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        <nav class="tabs" aria-label="Sort topics">
+          <a class="tab is-current" href="#">Latest</a>
+          <a class="tab" href="#">New <span class="badge">2</span></a>
+          <a class="tab" href="#">Top</a>
+        </nav>
+      </div>
+
+      <!-- THE NEW POST BUTTON. id for JavaScript later. -->
+      <div class="new-post-row">
+        <a class="btn-primary" id="new-post-link" href="new-post.html"><svg class="icon"><use href="#i-edit"></use></svg>New post</a>
+      </div>
+
+      <!-- THE COLUMN HEADINGS. They use the same five columns as the rows, so the numbers line up.
+           Each <span> is one column: Topic, People, Replies, Views, Activity. -->
+      <div class="topic-head">
+        <span>Topic</span><span>People</span><span>Replies</span><span>Views</span><span>Activity</span>
+      </div>
+
+      <!-- THE PINNED TOPIC: one per semester. A normal row with a pin icon. -->
+      <ul id="pinned-post">
+        <li class="topic-row" data-id="1" data-label="Note">
+          <div>
+            <div class="topic-title-line">
+              <svg class="icon"><use href="#i-pin"></use></svg>
+              <a class="topic-title" href="post.html">About the Builder Room: read this before you post your first failure</a>
+            </div>
+            <p class="topic-cat"><span class="cat-sq cat-note"></span>Note <span>pinned</span></p>
+          </div>
+          <div class="topic-posters"><span class="avatar avatar-sm av2">A</span></div>
+          <span class="topic-num">0</span>
+          <span class="topic-num topic-views">142</span>
+          <span class="topic-num">Aug 20</span>
+        </li>
+      </ul>
+
+      <!-- THE TOPIC LIST, newest first. Every <li> is one topic. Inside each row:
+             .topic-title-line  small icons, then the title (a link that opens the thread), then a blue dot if new
+             .topic-cat         the label square and name, then tags:
+                                  odd-sem-2026  the semester it was posted in (stamped by the site)
+                                  sem-4         the semester of study it is meant for (target semester)
+                                  hardware      a skill tag
+             .topic-posters     the circles of people who have written in it
+             then the numbers: replies, views, activity
+           "is-unread" makes the title dark and bold. Without it the title is grey (already read).
+           data-id and data-label are notes for the JavaScript: which post this is, and its label. -->
+      <ul id="post-list">
+
+        <li class="topic-row is-unread" data-id="5" data-label="Question">
+          <div>
+            <div class="topic-title-line">
+              <a class="topic-title" href="post.html">Does anyone still have the 8085 microprocessor lab manual that is not 144p?</a>
+              <span class="new-dot" title="New"></span>
+            </div>
+            <p class="topic-cat"><span class="cat-sq cat-question"></span>Question <span>odd-sem-2026</span> <span>sem-5</span></p>
+          </div>
+          <div class="topic-posters"><span class="avatar avatar-sm av6">J</span></div>
+          <span class="topic-num">0</span>
+          <span class="topic-num topic-views">19</span>
+          <span class="topic-num">11h</span>
+        </li>
+
+        <li class="topic-row is-unread" data-id="4" data-label="Project">
+          <div>
+            <div class="topic-title-line">
+              <a class="topic-title" href="post.html">Lane detection dataset from our campus roads, open for juniors</a>
+              <span class="new-dot" title="New"></span>
+            </div>
+            <p class="topic-cat"><span class="cat-sq cat-project"></span>Project <span>odd-sem-2026</span> <span>sem-6</span> <span>opencv</span></p>
+          </div>
+          <div class="topic-posters"><span class="avatar avatar-sm av2">T</span><span class="avatar avatar-sm av1">M</span></div>
+          <span class="topic-num has-replies">3</span>
+          <span class="topic-num topic-views">49</span>
+          <span class="topic-num">5h</span>
+        </li>
+
+        <li class="topic-row" data-id="3" data-label="Failure">
+          <div>
+            <div class="topic-title-line">
+              <svg class="icon icon-kept" title="Kept for next batch"><use href="#i-check"></use></svg>
+              <a class="topic-title" href="post.html">Spent 14 hours debugging an I2C bus lockup, and the jumper wire was broken inside</a>
+            </div>
+            <p class="topic-cat"><span class="cat-sq cat-failure"></span>Failure <span>odd-sem-2026</span> <span>sem-4</span> <span>hardware</span></p>
+          </div>
+          <div class="topic-posters"><span class="avatar avatar-sm av3">R</span><span class="avatar avatar-sm av5">K</span><span class="avatar avatar-sm av6">S</span></div>
+          <span class="topic-num has-replies">6</span>
+          <span class="topic-num topic-views">84</span>
+          <span class="topic-num">3h</span>
+        </li>
+
+        <li class="topic-row" data-id="2" data-label="Failure">
+          <div>
+            <div class="topic-title-line">
+              <a class="topic-title" href="post.html">Tried to train YOLOv8 on a 4GB laptop GPU: smell of burnt plastic, 0/10 would not recommend</a>
+            </div>
+            <p class="topic-cat"><span class="cat-sq cat-failure"></span>Failure <span>odd-sem-2026</span> <span>sem-6</span> <span>ml</span></p>
+          </div>
+          <div class="topic-posters"><span class="avatar avatar-sm av4">D</span><span class="avatar avatar-sm av3">P</span></div>
+          <span class="topic-num has-replies">11</span>
+          <span class="topic-num topic-views">118</span>
+          <span class="topic-num">1d</span>
+        </li>
+
+      </ul>
+      <p class="no-match" id="no-match" hidden>No topics with this label yet.</p>
     </main>
+
   </div>
+
+  <!-- SCRIPTS. OFF because the file does not exist yet.
+       It sits at the bottom so the rows already exist when the code looks for them. -->
+ <script src="js/pages/feed-page.js"></script> 
+
+  <!-- DEBUG BLOCK: delete the // , save, refresh, press F12 and open the Console tab. -->
+  <script>
+    // console.log("feed.html loaded");
+  </script>
 </body>
 </html>

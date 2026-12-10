@@ -1,419 +1,616 @@
-:root {
-  --wood: #8a6d4b;
-  --wood-seam: #73593b;
-  --paper: #faf7f0;
-  --paper-hover: #f3ede0;
-  --ink: #1e1b18;
-  --ink-soft: #6c645a;
-  --line: #e2dac9;
-  --line-dark: #2c2721;
-  --pin-red: #b83b2a;
-  --green: #2b6e44;
-  --amber: #b35c1e;
-  --blue: #2f5d8c;
+/* ============================================================
+   css/room.css
+   Job: the look of the screens INSIDE the room (feed now; new post and thread later).
+   The design copies how the e-Yantra forum is put together: white page, thin grey lines,
+   a left sidebar with coloured squares, a topic list with Replies / Views / Activity columns,
+   letter avatars in different colours, and one plain blue for buttons and links.
 
-  --serif: "Georgia", "Times New Roman", serif;
-  --mono: "Courier New", Courier, monospace;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+   How it fits: this file stands ALONE. Room pages load it INSTEAD OF home.css.
+   It finds elements by the labels (classes and ids) written in feed.html.
+   No fonts are downloaded: it uses the system font already on every phone and computer.
+   ============================================================ */
+
+
+/* ---------- 1. NAMED VALUES ----------
+   A label for a value, so we change it in one place. */
+:root {
+  --text: #222222;
+  --muted: #6b6b6b;
+  --line: #e9e9e9;                     /* thin rules between things */
+  --line-strong: #cfcfcf;              /* borders around buttons */
+  --hover: #f6f6f6;
+  --blue: #0079b8;                     /* buttons and active tabs */
+  --blue-dark: #00629a;                /* the blue when the mouse is over it */
+  --green: #2e9e45;                    /* the "kept for next batch" tick */
+
+  /* One colour per label, shown as a small square. */
+  --c-room: #222222;
+  --c-note: #0088cc;
+  --c-failure: #e45735;
+  --c-project: #3ab54a;
+  --c-question: #8c5ad3;
+
+  /* The circles behind a person's initial, in a few different colours. */
+  --av1: #ca6f1e;
+  --av2: #7d3c98;
+  --av3: #b83b2a;
+  --av4: #117a65;
+  --av5: #2b6e44;
+  --av6: #3b5998;
 }
 
+
+/* ---------- 2. BASIC SETTINGS ---------- */
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+  box-sizing: border-box;              /* padding stays inside the width you ask for */
 }
 
 body {
-  background-color: var(--wood);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 118px,
-    var(--wood-seam) 118px,
-    var(--wood-seam) 120px
-  );
-  color: var(--ink);
-  font-family: var(--sans);
-  min-height: 100vh;
-  padding: 20px 16px 56px;
+  margin: 0;
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: #ffffff;
 }
 
-.board-frame {
-  max-width: 1020px;
+a {
+  color: inherit;                      /* links use the text colour instead of default blue */
+}
+
+h1,
+p,
+ul {
+  margin: 0;                           /* browsers add their own gaps; we set every gap ourselves */
+}
+
+ul {
+  padding: 0;
+  list-style: none;                    /* no bullet dots */
+}
+
+/* Buttons do not copy the page font by default, so "font: inherit" copies it. */
+button {
+  font: inherit;
+  color: inherit;
+}
+
+
+/* ---------- 3. ICONS ----------
+   The icons are defined once at the top of feed.html (the hidden "sprite") and used anywhere with
+   <svg class="icon"><use href="#i-lock"></use></svg>.
+   They are drawn in "currentColor", which means: the same colour as the text around them.
+   So changing the text colour changes the icon colour. */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Small coloured squares, one per label. */
+.cat-sq {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.cat-room     { background: var(--c-room); }
+.cat-note     { background: var(--c-note); }
+.cat-failure  { background: var(--c-failure); }
+.cat-project  { background: var(--c-project); }
+.cat-question { background: var(--c-question); }
+
+
+/* ---------- 4. LETTER AVATARS ----------
+   A coloured circle with an initial in it. No photos, so nothing to download.
+   The colour comes from a second label: av1, av2 and so on. */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  background: var(--av3);
+  border-radius: 50%;
+}
+
+.avatar-sm {
+  width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
+}
+
+.av1 { background: var(--av1); }
+.av2 { background: var(--av2); }
+.av3 { background: var(--av3); }
+.av4 { background: var(--av4); }
+.av5 { background: var(--av5); }
+.av6 { background: var(--av6); }
+
+/* An anonymous post: a plain grey circle with a question mark. */
+.avatar-anon {
+  background: #9a9a9a;
+}
+
+
+/* ---------- 5. THE TOP BAR ----------
+   position: sticky keeps it at the top of the window while the page scrolls under it.
+   margin-left: auto on the right group pushes the search icon and avatar to the far right. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;                          /* sit above the page content while scrolling */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+}
+
+.brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--blue);                  /* the second word is blue */
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+
+/* ---------- 6. THE LAYOUT: SIDEBAR AND MAIN ----------
+   A grid with two columns: 260px for the sidebar, and 1fr (all the rest) for the main part.
+   minmax(0, 1fr) lets the main part shrink properly instead of being stretched by long titles. */
+.room-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1240px;
   margin: 0 auto;
 }
 
-.top-strip {
+
+/* ---------- 7. THE SIDEBAR ---------- */
+.sidebar {
+  padding: 20px 20px 40px;
+  border-right: 1px solid var(--line);
+}
+
+.side-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: #f5efe0;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
-.back-link {
-  color: #f5efe0;
-  text-decoration: underline;
-  letter-spacing: 0.04em;
+.side-item .icon {
+  color: var(--muted);
 }
 
-.room-stamp {
-  background: rgba(0, 0, 0, 0.22);
-  padding: 3px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+.side-item:hover {
+  background: var(--hover);
 }
 
-.ledger {
-  position: relative;
-  background: var(--paper);
-  border: 1px solid var(--line-dark);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-  padding: 28px 32px 36px;
+/* The chosen item has a grey background and bold text, like "All categories" in the forum. */
+.side-item.is-current,
+.side-item.is-active {
+  font-weight: 600;
+  background: #ececec;
 }
 
-.pin {
-  position: absolute;
-  top: 12px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--pin-red);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
-}
-.pin-tl { left: 14px; }
-.pin-tr { right: 14px; }
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid var(--line-dark);
-  position: relative;
-}
-
-.breadcrumbs {
+.side-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
-  font-size: 0.84rem;
+  margin: 18px 0 8px;
+  padding: 14px 10px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--line);
 }
 
-.crumb {
-  padding: 4px 10px;
-  border: 1px solid var(--line-dark);
-  background: #f0eadb;
-  font-weight: bold;
+.side-head .icon {
+  width: 16px;
+  height: 16px;
 }
 
-.crumb.muted {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--ink-soft);
-  font-weight: normal;
+
+/* ---------- 8. THE MAIN PART ---------- */
+.feed {
+  padding: 24px 32px 56px;
+  min-width: 0;                        /* lets a grid child shrink below the width of its content */
 }
 
-.crumb-divider {
-  color: var(--ink-soft);
+/* THE ROOM HEADER: the room's name and a short description, in a thin box. */
+.room-head {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+}
+
+.room-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.room-title .icon {
+  color: var(--muted);
+}
+
+.room-desc {
+  max-width: 62ch;                     /* "ch" is the width of one digit: about 62 characters per line */
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+/* THE SEMESTER CARDS: one per semester, with a coloured left edge, like the subcategory cards.
+   repeat(auto-fit, minmax(220px, 1fr)) means: "as many columns as fit, each at least 220px wide". */
+.sem-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.sem-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+}
+
+.sem-card:hover {
+  background: var(--hover);
+}
+
+.sem-card .icon {
+  color: var(--muted);
+}
+
+
+/* ---------- 9. FILTERS, TABS AND THE NEW POST BUTTON ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;                     /* the pieces drop to a new line when they do not fit */
+  align-items: center;
+  gap: 10px 8px;
+  margin-bottom: 14px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background: var(--hover);
+}
+
+.filter-btn .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
 }
 
 .tabs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  margin-left: 16px;
 }
 
 .tab {
+  padding: 8px 14px;
+  color: var(--text);
   text-decoration: none;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  border-bottom: 2px solid transparent;   /* invisible until the tab is the current one */
 }
 
 .tab:hover {
-  color: var(--ink);
-}
-
-.tab.active {
-  color: var(--ink);
-  font-weight: 700;
-  border-bottom-color: var(--pin-red);
-}
-
-.badge {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  background: var(--pin-red);
-  color: #fff;
-  padding: 1px 6px;
-  border-radius: 10px;
-  margin-left: 3px;
-}
-
-.composer-toggle {
-  position: relative;
-}
-
-.composer-toggle summary {
-  list-style: none;
-}
-.composer-toggle summary::-webkit-details-marker {
-  display: none;
-}
-
-.btn-pin {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: bold;
-  letter-spacing: 0.04em;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 8px 14px;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s ease;
-}
-
-.btn-pin:hover {
-  background: var(--pin-red);
-}
-
-.composer-card {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-  width: min(520px, 88vw);
-  background: #f4efe1;
-  border: 1px solid var(--line-dark);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-  padding: 16px;
-  z-index: 10;
-}
-
-.composer-meta {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-  margin-bottom: 10px;
-}
-
-.composer-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1.5px solid var(--line-dark);
-  padding: 8px 2px;
-  font-family: var(--serif);
-  font-size: 1rem;
-  color: var(--ink);
-  margin-bottom: 12px;
-  outline: none;
-}
-
-.composer-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.composer-select,
-.composer-tag {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  padding: 6px 8px;
-  border: 1px solid var(--line-dark);
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.composer-tag {
-  width: 135px;
-}
-
-.btn-stamp {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: bold;
-  background: var(--green);
-  color: #fff;
-  border: none;
-  padding: 7px 14px;
-  cursor: pointer;
-}
-
-.topic-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 6px;
-}
-
-.topic-table th {
-  text-align: left;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.topic-table th.col-num,
-.topic-table th.col-activity {
-  text-align: center;
-  width: 78px;
-}
-
-.topic-row {
-  border-bottom: 1px solid var(--line);
-  transition: background 0.12s ease;
-}
-
-.topic-row:hover {
-  background: var(--paper-hover);
-}
-
-.topic-row td {
-  padding: 15px 8px;
-  vertical-align: middle;
-}
-
-.title-line {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  line-height: 1.35;
-}
-
-.topic-link {
-  font-family: var(--serif);
-  font-size: 1.04rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.topic-row.is-read .topic-link {
-  color: #554e45;
-}
-
-.topic-link:hover {
-  text-decoration: underline;
-  color: var(--ink);
-}
-
-.icon-lock {
-  font-size: 0.82rem;
-  opacity: 0.75;
-}
-
-.icon-tick {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: bold;
-  color: var(--green);
-  border: 1px solid var(--green);
-  padding: 0 3px;
-  line-height: 1.2;
-}
-
-.unread-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pin-red);
-  flex-shrink: 0;
-}
-
-.meta-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-}
-
-.stamp {
-  border: 1px solid var(--line-dark);
-  padding: 1px 6px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: transform 0.15s ease;
-}
-
-.topic-row:hover .stamp {
-  transform: rotate(-1.2deg);
-}
-
-.stamp-fail {
-  border-color: var(--amber);
-  color: var(--amber);
-}
-
-.stamp-project {
-  border-color: var(--blue);
   color: var(--blue);
 }
 
-.stamp-question {
-  border-color: var(--green);
-  color: var(--green);
+.tab.is-current {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
 }
 
-.tag {
-  color: var(--ink-soft);
+/* The small count on a tab, like "New 2": how many topics are new to you. */
+.tab .badge {
+  margin-left: 4px;
+  padding: 1px 7px;
+  color: #ffffff;
+  font-size: 0.75rem;
+  background: var(--blue);
+  border-radius: 10px;
 }
 
-.avatars {
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  color: #ffffff;
+  text-decoration: none;
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+.btn-primary:hover {
+  background: var(--blue-dark);
+}
+
+.new-post-row {
+  margin-bottom: 18px;
+}
+
+
+/* ---------- 10. THE TOPIC LIST ----------
+   The column headings and every row share the SAME five columns, so the numbers line up under their headings:
+   the topic (takes the rest of the width), the people who posted, replies, views, and activity.
+   One grid rule for both ".topic-head" and ".topic-row" keeps them in step. */
+.topic-head,
+.topic-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 72px 72px 84px;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.topic-head {
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.topic-head span:nth-child(n + 3) {
+  text-align: center;                  /* centre Replies, Views and Activity over their numbers */
+}
+
+.topic-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.topic-row:hover {
+  background: var(--hover);
+}
+
+/* The title line: any small icons first (pin, tick), then the title, then a blue dot if it is new to you.
+   flex-wrap lets a long title go onto a second line. */
+.topic-title-line {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-title-line .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.icon-kept {
+  color: var(--green) !important;      /* !important wins over the grey rule just above */
+}
+
+/* Topics you have not read are dark and bold. Ones you have read are grey, like in the forum. */
+.topic-title {
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.is-unread .topic-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.topic-title:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.new-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--blue);
+  border-radius: 50%;
+}
+
+/* The line under the title: the label square and name, the semester, and any tags. */
+.topic-cat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.topic-posters {
+  display: flex;
   gap: 4px;
 }
 
-.avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-}
-
-.col-num,
-.col-activity {
+.topic-num {
+  color: var(--muted);
   text-align: center;
-  font-family: var(--mono);
-  font-size: 0.86rem;
-  color: var(--ink-soft);
 }
 
-.col-num.hot {
-  font-weight: bold;
-  color: var(--ink);
+.topic-num.has-replies {
+  color: var(--text);
+  font-weight: 700;
 }
 
-@media (max-width: 680px) {
-  .ledger {
-    padding: 20px 16px;
+/* AN EMPTY LIST: :empty means "this tag has nothing inside it at all".
+   When the JavaScript clears the sample rows and there are no real posts yet,
+   this friendly line appears by itself. */
+#post-list:empty::before {
+  content: "No posts yet. Be the first to start a topic.";
+  display: block;
+  padding: 28px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+
+/* ---------- 11. KEYBOARD FOCUS ----------
+   Show where someone is when they move through the page with the Tab key.
+   :focus-visible only appears for keyboard use, not for ordinary taps. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 12. SMALLER SCREENS ----------
+   @media (max-width: 900px) means "only when the screen is 900px wide or narrower".
+   Rules inside it replace the ones above for that case. */
+
+/* Tablet and phone: one column. The sidebar turns into a row of label buttons you can swipe sideways.
+   The other sidebar parts (menu links and semester tags) are hidden for now. */
+@media (max-width: 900px) {
+  .room-shell {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .col-posters,
-  .col-num:nth-child(4) {
+
+  .sidebar {
+    padding: 12px 16px 0;
+    border-right: none;
+  }
+
+  .side-nav,
+  .side-head,
+  .side-sems {
     display: none;
   }
+
+  .side-labels .side-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;                  /* swipe sideways if the buttons do not fit */
+    padding-bottom: 4px;
+  }
+
+  .side-labels .side-item {
+    width: auto;
+    white-space: nowrap;               /* keep each button on one line */
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+
+  .feed {
+    padding: 16px 16px 40px;
+  }
 }
+
+/* Phone: hide the "people who posted" and "views" columns, and tighten the rest. */
+@media (max-width: 600px) {
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .topic-head,
+  .topic-row {
+    grid-template-columns: minmax(0, 1fr) 56px 56px;
+  }
+
+  .topic-head span:nth-child(2),
+  .topic-head span:nth-child(4),
+  .topic-posters,
+  .topic-row .topic-views {
+    display: none;
+  }
+  /* The "hidden" gotcha: the browser hides [hidden] elements, but our .topic-row rule says
+   display: grid, and that is stronger. So we state it ourselves. */
+.topic-row[hidden] {
+  display: none;
+}
+
+.no-match {
+  padding: 28px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+  .tabs {
+    margin-left: 0;
+  }
+
+  .room-head {
+    padding: 16px;
+  }
+
+  .room-title {
+    font-size: 1.4rem;
+  }
+}
+
+
+/* DEBUG BLOCK: remove the slash-star and star-slash around the next rule to draw red outlines
+   around the main pieces, so you can see where each one starts and ends. */
+/*
+.topbar, .sidebar, .feed, .room-head, .topic-row {
+  outline: 1px solid red;
+}
+*/
